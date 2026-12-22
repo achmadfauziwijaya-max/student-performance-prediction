@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Performance Prediction</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #f1f5f9; color: #1e293b; }
+header { background: #172554; color: white; padding: 25px 8%; }
+header h1 { margin: 0 0 8px; }
+header p { margin: 0; color: #cbd5e1; }
+main { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 25px; }
+nav a { padding: 11px 18px; border-radius: 7px; background: white; color: #172554; text-decoration: none; font-weight: bold; }
+nav a.aktif { background: #2563eb; color: white; }
+.stats, .form-grid { display: grid; gap: 18px; }
+.stats { grid-template-columns: repeat(4, 1fr); margin-bottom: 25px; }
+.form-grid { grid-template-columns: repeat(2, 1fr); }
+.card, .form-card, .result { background: white; padding: 22px; border-radius: 12px; box-shadow: 0 2px 8px #0000000d; }
+.card h3 { margin: 0 0 12px; color: #64748b; font-size: 14px; }
+.card strong { font-size: 25px; color: #1d4ed8; }
+label { display: block; font-weight: bold; margin-bottom: 7px; font-size: 14px; }
+input, select, textarea { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 7px; background: white; font: inherit; }
+button { margin-top: 25px; padding: 13px 22px; border: 0; border-radius: 7px; background: #2563eb; color: white; font-weight: bold; cursor: pointer; }
+.result { margin-top: 25px; border-left: 5px solid #16a34a; }
+.result strong { font-size: 30px; color: #15803d; }
+.error { color: #dc2626; }
+footer { text-align: center; padding: 25px; color: #64748b; }
+@media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } .form-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Student Performance Prediction</h1>
+  <p>Machine Learning untuk Prediksi Performa Akademik Siswa</p>
+</header>
+<main>
+  <h2>Ringkasan Dataset</h2>
+  <section class="stats">
+    <div class="card"><h3>Total Siswa</h3><strong>{{ stats.total }}</strong></div>
+    <div class="card"><h3>Rata-rata Nilai</h3><strong>{{ stats.average }}</strong></div>
+    <div class="card"><h3>Nilai Tertinggi</h3><strong>{{ stats.highest }}</strong></div>
+    <div class="card"><h3>Nilai Terendah</h3><strong>{{ stats.lowest }}</strong></div>
+  </section>
+
+  <nav>
+    {% for kunci, info in daftar_menu.items() %}
+    <a href="?menu={{ kunci }}" class="{{ 'aktif' if kunci == menu }}">{{ info[0] }}</a>
+    {% endfor %}
+  </nav>
+
+  <section class="form-card">
+    <h2>{{ daftar_menu[menu][0] }}</h2>
+    <p>Skor model{{ '' if menu == 'kelompok' else ' pada data uji' }}: {{ skor }}</p>
+    <form method="POST" action="?menu={{ menu }}" enctype="multipart/form-data">
+      {% if menu == "teks" %}
+      <label for="teks">Ceritakan kebiasaan belajarmu</label>
+      <textarea id="teks" name="teks" rows="5" required>{{ isian.get('teks', '') }}</textarea>
+      {% elif menu == "gambar" %}
+      <label for="gambar">Unggah foto catatan (dinilai rapi atau berantakan)</label>
+      <input type="file" id="gambar" name="gambar" accept="image/*" required>
+      {% else %}
+      <div class="form-grid">
+        {% for f in fields %}
+        {% set v = isian.get(f.name, f.value) %}
+        <div>
+          <label for="{{ f.name }}">{{ f.label }}</label>
+          {% if f.type == "select" %}
+          <select name="{{ f.name }}" id="{{ f.name }}">
+            {% for o in f.options %}<option {{ 'selected' if o == v }}>{{ o }}</option>{% endfor %}
+          </select>
+          {% else %}
+          <input type="number" name="{{ f.name }}" id="{{ f.name }}" value="{{ v }}" min="{{ f.min }}" max="{{ f.max }}" required>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <button type="submit">Prediksi</button>
+    </form>
+  </section>
+
+  {% if hasil is not none %}
+  <section class="result"><h2>Hasil Prediksi</h2><strong>{{ hasil }}</strong></section>
+  {% endif %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+</main>
+<footer>Student Performance Prediction | Machine Learning Project</footer>
+</body>
+</html>
